@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mi Portafolio de Ideas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase SDK (v8, funciona directamente sin herramientas de compilación) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #ec4899;
+      --bg: #fbfafd;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.18);
+      --radius: 16px;
+      --transition: all 0.3s ease;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+      transition: var(--transition);
+    }
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .logo i {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; flex-wrap: wrap; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      background: #f3f4f6;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      color: var(--text);
+      font-weight: 500;
+      display: none;
+    }
+    .btn-add {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .btn-add:hover { background: var(--primary-dark); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 0.7rem 1.4rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-outline:hover { background: var(--primary); color: white; }
+    .btn-danger {
+      background: transparent;
+      color: #ef4444;
+      border: 1px solid #ef4444;
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.9rem;
+    }
+    .btn-danger:hover { background: #ef4444; color: white; }
+
+    /* Hero */
+    header {
+      padding: 110px 2rem 4rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--text), var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto 2.5rem;
+    }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+    .stat-item { display: flex; flex-direction: column; align-items: center; }
+    .stat-number { font-size: 1.75rem; font-weight: 700; color: var(--primary); }
+    .stat-label { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+    /* Sección */
+    section { max-width: 1100px; margin: 0 auto; padding: 0 2rem 4rem; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .section-header h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .filtros { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .filtro {
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--text-muted);
+    }
+    .filtro.activo { background: var(--primary); color: white; border-color: var(--primary); }
+    .filtro:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.75rem;
+    }
+    .idea-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .idea-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: transparent; }
+    .idea-card.acento-1 { border-top: 4px solid var(--primary); }
+    .idea-card.acento-2 { border-top: 4px solid var(--accent); }
+    .idea-card.acento-3 { border-top: 4px solid #10b981; }
+    .idea-card.acento-4 { border-top: 4px solid #f59e0b; }
+    .idea-tag {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      background: #f3f4f6;
+      color: var(--text-muted);
+    }
+    .idea-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .idea-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text); }
+    .idea-card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem; flex: 1; }
+    .idea-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: auto;
+    }
+    .idea-fecha { display: flex; align-items: center; gap: 0.4rem; }
+    .btn-delete { display: none; } /* solo se muestra si es dueño y hay sesión */
+    .idea-card.mine .btn-delete { display: block; }
+
+    /* Empty state */
+    .empty { text-align: center; padding: 4rem 1rem; color: var(--text-muted); grid-column: 1 / -1; }
+    .empty i { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.4; }
+    .empty h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--text); }
+
+    /* Modales base */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 2rem;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15);
+      position: relative;
+      animation: slideUp 0.35s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .modal-header h3 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+    .btn-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); line-height: 1; }
+    .btn-close:hover { color: var(--text); }
+
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; color: var(--text); }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border);
+      border-radius: 10px; font-family: inherit; font-size: 0.95rem; background: var(--bg);
+      transition: var(--transition);
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+    .form-group textarea { min-height: 120px; resize: vertical; }
+    .colores { display: flex; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap; }
+    .color-chip { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: var(--transition); }
+    .color-chip:hover { transform: scale(1.1); }
+    .color-chip.seleccionado { border-color: #fff; box-shadow: 0 0 0 2px #000; }
+    .color-1 { background: var(--primary); } .color-2 { background: var(--accent); }
+    .color-3 { background: #10b981; } .color-4 { background: #f59e0b; }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+    .btn-cancel { flex: 1; padding: 0.8rem 1rem; border: 1px solid var(--border); background: white; border-radius: 10px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: var(--transition); }
+    .btn-cancel:hover { background: #f9fafb; }
+    .btn-guardar { flex: 1; padding: 0.8rem 1rem; background: var(--primary); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; transition: var(--transition); box-shadow: var(--shadow); }
+    .btn-guardar:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* Auth toggle */
+    .auth-switch { text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted); }
+    .auth-switch button { background: none; border: none; color: var(--primary); cursor: pointer; font-weight: 600; text-decoration: underline; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--text); color: white; padding: 1rem 1.5rem; border-radius: 10px;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 0.75rem;
+      transform: translateY(100px); opacity: 0; transition: var(--transition); z-index: 3000;
+    }
+    .toast.mostrar { transform: translateY(0); opacity: 1; }
+
+    /* Footer */
+    footer { text-align: center; padding: 3rem 1rem; color: var(--text-muted); font-size: 0.9rem; border-top: 1px solid var(--border); }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      header { padding-top: 90px; }
+      .stats { gap: 1.5rem; }
+      .section-header { flex-direction: column; align-items: flex-start; }
+      .modal { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-container">
+      <a href="#" class="logo"><i class="fas fa-lightbulb"></i> MiPortafolio</a>
+
+      <div class="nav-links">
+        <a href="#inicio">Inicio</a>
+        <a href="#ideas">Mis Ideas</a>
+      </div>
+
+      <div class="nav-actions">
+        <span class="user-chip" id="user-chip"><i class="fas fa-user"></i> <span id="user-email"></span></span>
+        <button class="btn-outline" id="btn-login" onclick="abrirModalAuth()">Iniciar sesión</button>
+        <button class="btn-danger" id="btn-logout" onclick="cerrarSesión()" style="display:none;">Cerrar sesión</button>
+        <button class="btn-add" id="btn-nueva" onclick="abrirModalIdea()" style="display:none;">
+          <i class="fas fa-plus"></i> Nueva idea
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <header id="inicio">
+    <h1>Tus ideas, <br>en un solo lugar.</h1>
+    <p>Un portafolio público para mostrar tus inspiraciones. Solo tú puedes agregarlas o editarlas.</p>
+    <div class="stats">
+      <div class="stat-item">
+        <span class="stat-number" id="contador-total">0</span>
+        <span class="stat-label">Ideas guardadas</span>
+      </div>
+    </div>
+  </header>
+
+  <section id="ideas">
+    <div class="section-header">
+      <h2><i class="fas fa-layer-group"></i> Mis Ideas</h2>
+      <div class="filtros" id="filtros">
+        <button class="filtro activo" data-filtro="todos">Todas</button>
+        <button class="filtro" data-filtro="personal">Personal</button>
+        <button class="filtro" data-filtro="trabajo">Trabajo</button>
+        <button class="filtro" data-filtro="creativo">Creativo</button>
+        <button class="filtro" data-filtro="negocio">Negocio</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid-ideas">
+      <!-- Las ideas se cargan desde Firebase aquí -->
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 Mi Portafolio de Ideas. Público para ver, privado para editar.</p>
+  </footer>
+
+  <!-- Modal: Nueva idea -->
+  <div class="modal-overlay" id="modal-idea">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="fas fa-plus-circle"></i> Nueva idea</h3>
+        <button class="btn-close" onclick="cerrarModalIdea()">&times;</button>
+      </div>
+      <form id="form-idea">
+        <div class="form-group">
+          <label for="titulo">Título de la idea</label>
+          <input type="text" id="titulo" placeholder="Ej: App para plantas" required maxlength="80" />
+        </div>
+        <div class="form-group">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" placeholder="¿En qué consiste tu idea?" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="categoria">Categoría</label>
+          <select id="categoria">
+            <option value="personal">👤 Personal</option>
+            <option value="trabajo">💼 Trabajo</option>
+            <option value="creativo">🎨 Creativo</option>
+            <option value="negocio">🚀 Negocio</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Color de la tarjeta</label>
+          <div class="colores">
+            <div class="color-chip color-1 seleccionado" data-color="1" onclick="seleccionarColor(this,'1')"></div>
+            <div class="color-chip color-2" data-color="2" onclick="seleccionarColor(this,'2')"></div>
+            <div class="color-chip color-3" data-color="3" onclick="seleccionarColor(this,'3')"></div>
+            <div class="color-chip color-4" data-color="4" onclick="seleccionarColor(this,'4')"></div>
+          </div>
+          <input type="hidden" id="color-seleccionado" value="1" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="cerrarModalIdea()">Cancelar</button>
+          <button type="submit" class="btn-guardar">Guardar idea</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Autenticación -->
+  <div class="modal-overlay" id="modal-auth">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="auth-title">Iniciar sesión</h3>
+        <button class="btn-close" onclick="cerrarModalAuth()">&times;</button>
+      </div>
+
+      <!-- Login -->
+      <form id="form-login" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="auth-email" placeholder="tucorreo@ejemplo.com" required />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="auth-password" required />
+        </div>
+        <button type="submit" class="btn-guardar" id="auth-btn">Iniciar sesión</button>
+        <div class="auth-switch">
+          ¿No tienes cuenta? <button type="button" onclick="alternarAuth()">Crear cuenta</button>
+        </div>
+        <p style="text-align:center;margin-top:0.75rem;font-size:0.85rem;color:var(--text-muted);">
+          ¿Olvidaste la contraseña? <button type="button" onclick="resetPassword()" style="background:none;border:none;color:var(--primary);cursor:pointer;">Restablecer</button>
+        </p>
+      </form>
+
+      <!-- Registro (oculto por defecto) -->
+      <form id="form-register" onsubmit="handleRegister(event)" style="display:none;">
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="reg-email" required />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="reg-password" required />
+        </div>
+        <div class="form-group">
+          <label>Confirmar contraseña</label>
+          <input type="password" id="reg-password2" required />
+        </div>
+        <button type="submit" class="btn-guardar">Crear cuenta</button>
+        <div class="auth-switch">
+          Ya tienes cuenta? <button type="button" onclick="alternarAuth()">Iniciar sesión</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toast-msg">¡Listo!</span>
+  </div>
+
+  <script>
+    // ================= CONFIGURACIÓN DE FIREBASE =================
+    // ⚠️ PEGA AQUÍ LOS VALORES QUE TE DIO FIREBASE EN "Configuración del proyecto > Tus aplicaciones > Configuración"
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "TU_PROYECTO.firebaseapp.com",
+      projectId: "TU_PROYECTO_ID",
+      storageBucket: "TU_PROYECTO.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:123456789:web:abcdef"
+    };
+
+    // Inicializar Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // ================= ESTADO =================
+    let currentUser = null;
+    let filtroActual = 'todos';
+    let colorSeleccionado = '1';
+
+    const iconosCategoria = {
+      personal: '👤', trabajo: '💼', creativo: '🎨', negocio: '🚀'
+    };
+
+    // ================= UI: AUTENTICACIÓN =================
+    function actualizarUIAuth() {
+      const btnNueva = document.getElementById('btn-nueva');
+      const btnLogin = document.getElementById('btn-login');
+      const btnLogout = document.getElementById('btn-logout');
+      const userChip = document.getElementById('user-chip');
+      const userEmail = document.getElementById('user-email');
+
+      if (currentUser) {
+        btnNueva.style.display = 'inline-block';
+        btnLogin.style.display = 'none';
+        btnLogout.style.display = 'inline-block';
+        userChip.style.display = 'flex';
+        userEmail.textContent = currentUser.email;
+      } else {
+        btnNueva.style.display = 'none';
+        btnLogin.style.display = 'inline-block';
+        btnLogout.style.display = 'none';
+        userChip.style.display = 'none';
+      }
+    }
+
+    // Escuchar cambios de sesión
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      actualizarUIAuth();
+      if (user) cargarIdeas();
+    });
+
+    // ================= MODAL AUTH =================
+    function abrirModalAuth() {
+      document.getElementById('modal-auth').classList.add('open');
+      document.getElementById('auth-email').focus();
+    }
+    function cerrarModalAuth() {
+      document.getElementById('modal-auth').classList.remove('open');
+    }
+    function alternarAuth() {
+      const login = document.getElementById('form-login');
+      const register = document.getElementById('form-register');
+      const title = document.getElementById('auth-title');
+      if (login.style.display === 'none') {
+        login.style.display = 'block';
+        register.style.display = 'none';
+        title.textContent = 'Iniciar sesión';
+      } else {
+        login.style.display = 'none';
+        register.style.display = 'block';
+        title.textContent = 'Crear cuenta';
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        cerrarModalAuth();
+        mostrarToast('¡Sesión iniciada!');
+      } catch (error) {
+        mostrarToast(error.message || 'Error al iniciar sesión');
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const email = document.getElementById('reg-email').value;
+      const password = document.getElementById('reg-password').value;
+      const password2 = document.getElementById('reg-password2').value;
+      if (password !== password2) {
+        mostrarToast('Las contraseñas no coinciden');
+        return;
+      }
+      try {
+        await auth.createUserWithEmailAndPassword(email, password);
+        cerrarModalAuth();
+        mostrarToast('Cuenta creada y sesión iniciada');
+      } catch (error) {
+        mostrarToast(error.message || 'Error al crear cuenta');
+      }
+    }
+
+    async function resetPassword() {
+      const email = document.getElementById('auth-email').value;
+      if (!email) { mostrarToast('Escribe tu correo'); return; }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        mostrarToast('Se envió un correo para restablecer');
+      } catch (error) {
+        mostrarToast(error.message);
+      }
+    }
+
+    async function cerrarSesión() {
+      await auth.signOut();
+      cerrarModalAuth();
+      mostrarToast('Sesión cerrada');
+    }
+
+    // ================= MODAL IDEA =================
+    function abrirModalIdea() {
+      if (!currentUser) { abrirModalAuth(); return; }
+      document.getElementById('modal-idea').classList.add('open');
+      document.getElementById('titulo').focus();
+    }
+    function cerrarModalIdea() {
+      document.getElementById('modal-idea').classList.remove('open');
+    }
+
+    function seleccionarColor(chip, numero) {
+      colorSeleccionado = numero;
+      document.getElementById('color-seleccionado').value = numero;
+      document.querySelectorAll('.color-chip').forEach(c => {
+        c.classList.toggle('seleccionado', c.dataset.color === numero);
+      });
+    }
+
+    // ================= FIRESTORE: IDEAS =================
+    function cargarIdeas() {
+      if (!currentUser) return;
+      db.collection('ideas')
+        .orderBy('createdAt', 'desc')
+        .onSnapshot(snapshot => {
+          renderizar(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        }, err => {
+          console.error('Error cargando ideas:', err);
+        });
+    }
+
+    function renderizar(ideas) {
+      const grid = document.getElementById('grid-ideas');
+      const contador = document.getElementById('contador-total');
+      contador.textContent = ideas.length;
+      grid.innerHTML = '';
+
+      const filtradas = filtroActual === 'todos'
+        ? ideas
+        : ideas.filter(i => i.categoria === filtroActual);
+
+      if (filtradas.length === 0) {
+        grid.innerHTML = `
+          <div class="empty">
+            <i class="fas fa-inbox"></i>
+            <h3>No hay ideas aún</h3>
+            <p>${currentUser ? 'Sé el primero en agregar una.' : 'Inicia sesión para agregar tu primera idea.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtradas.forEach(idea => {
+        const esMia = currentUser && idea.uid === currentUser.uid;
+        const card = document.createElement('article');
+        card.className = `idea-card acento-${idea.color || '1'} ${esMia ? 'mine' : ''}`;
+        card.innerHTML = `
+          <span class="idea-tag">${iconosCategoria[idea.categoria] || ''} ${idea.categoria}</span>
+          <div class="idea-icon">${iconosCategoria[idea.categoria] || '💡'}</div>
+          <h3>${escapeHtml(idea.titulo)}</h3>
+          <p>${escapeHtml(idea.descripcion)}</p>
+          <div class="idea-meta">
+            <div class="idea-fecha">
+              <i class="far fa-clock"></i> ${idea.fecha ? formatearFecha(idea.fecha) : 'Reciente'}
+            </div>
+            ${esMia ? `
+              <button class="btn-delete" onclick="eliminarIdea('${idea.id}')" title="Eliminar">
+                <i class="fas fa-trash"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('form-idea').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const firebaseConfig = {
+  apiKey: "AIzaSyCUcIAYA15yw0eRMGcAsKKnB68YwUWbRW4",
+  authDomain: "portafolio-idea-salah.firebaseapp.com",
+  projectId: "portafolio-idea-salah",
+  storageBucket: "portafolio-idea-salah.firebasestorage.app",
+  messagingSenderId: "954563449762",
+  appId: "1:954563449762:web:02d221d1983825eea0d8fb",
+  measurementId: "G-N09JQ4Y7MW"
+};
+
+      try {
+        await db.collection('ideas').add(idea);
+        cerrarModalIdea();
+        mostrarToast('¡Idea guardada!');
+        document.getElementById('form-idea').reset();
+        document.getElementById('color-seleccionado').value = '1';
+        colorSeleccionado = '1';
+        document.querySelectorAll('.color-chip').forEach(c => c.classList.toggle('seleccionado', c.dataset.color === '1'));
+      } catch (err) {
+        mostrarToast('Error al guardar: ' + err.message);
+      }
+    });
+
+    window.eliminarIdea = async function(id) {
+      if (!currentUser) return mostrarToast('Inicia sesión primero');
+      if (!confirm('¿Seguro que quieres eliminar esta idea?')) return;
+      try {
+        await db.collection('ideas').doc(id).delete();
+        mostrarToast('Idea eliminada');
+      } catch (err) {
+        mostrarToast('No tienes permiso para eliminar esta idea');
+      }
+    };
+
+    // ================= FILTROS =================
+    document.querySelectorAll('.filtro').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filtro').forEach(b => b.classList.remove('activo'));
+        btn.classList.add('activo');
+        filtroActual = btn.dataset.filtro;
+        // renderizar se ejecuta automáticamente por el onSnapshot de Firestore
+      });
+    });
+
+    // ================= UTILIDADES =================
+    function formatearFecha(iso) {
+      try {
+        const d = iso.toDate ? iso.toDate() : new Date(iso);
+        return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch { return ''; }
+    }
+    function escapeHtml(texto) {
+      const div = document.createElement('div');
+      div.textContent = texto;
+      return div.innerHTML;
+    }
+    function mostrarToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.add('mostrar');
+      setTimeout(() => toast.classList.remove('mostrar'), 3000);
+    }
+
+    // Cerrar modales con clic fuera
+    document.getElementById('modal-idea').addEventListener('click', e => { if (e.target === e.currentTarget) cerrarModalIdea(); });
+    document.getElementById('modal-auth').addEventListener('click', e => { if (e.target === e.currentTarget) cerrarModalAuth(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarModalIdea(); cerrarModalAuth(); } });
+  </script>
+</body>
+</html>
