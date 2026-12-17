@@ -244,7 +244,7 @@
       margin-top: auto;
     }
     .idea-fecha { display: flex; align-items: center; gap: 0.4rem; }
-    .btn-delete { display: none; } /* solo se muestra si es dueño y hay sesión */
+    .btn-delete { display: none; }
     .idea-card.mine .btn-delete { display: block; }
 
     /* Empty state */
@@ -484,14 +484,14 @@
 
   <script>
     // ================= CONFIGURACIÓN DE FIREBASE =================
-    // ⚠️ PEGA AQUÍ LOS VALORES QUE TE DIO FIREBASE EN "Configuración del proyecto > Tus aplicaciones > Configuración"
     const firebaseConfig = {
-      apiKey: "TU_API_KEY",
-      authDomain: "TU_PROYECTO.firebaseapp.com",
-      projectId: "TU_PROYECTO_ID",
-      storageBucket: "TU_PROYECTO.appspot.com",
-      messagingSenderId: "123456789",
-      appId: "1:123456789:web:abcdef"
+      apiKey: "AIzaSyCUcIAYA15yw0eRMGcAsKKnB68YwUwRW4",
+      authDomain: "portafolio-idea-salah.firebaseapp.com",
+      projectId: "portafolio-idea-salah",
+      storageBucket: "portafolio-idea-salah.firebasestorage.app",
+      messagingSenderId: "954563449762",
+      appId: "1:954563449762:web:02d221d1983825eea0d8fb",
+      measurementId: "G-N09JQ4Y7MW"
     };
 
     // Inicializar Firebase
@@ -687,15 +687,16 @@
       e.preventDefault();
       if (!currentUser) return;
 
-      const firebaseConfig = {
-  apiKey: "AIzaSyCUcIAYA15yw0eRMGcAsKKnB68YwUWbRW4",
-  authDomain: "portafolio-idea-salah.firebaseapp.com",
-  projectId: "portafolio-idea-salah",
-  storageBucket: "portafolio-idea-salah.firebasestorage.app",
-  messagingSenderId: "954563449762",
-  appId: "1:954563449762:web:02d221d1983825eea0d8fb",
-  measurementId: "G-N09JQ4Y7MW"
-};
+      const idea = {
+        titulo: document.getElementById('titulo').value.trim(),
+        descripcion: document.getElementById('descripcion').value.trim(),
+        categoria: document.getElementById('categoria').value,
+        color: document.getElementById('color-seleccionado').value,
+        uid: currentUser.uid,
+        email: currentUser.email,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
       try {
         await db.collection('ideas').add(idea);
         cerrarModalIdea();
@@ -726,7 +727,6 @@
         document.querySelectorAll('.filtro').forEach(b => b.classList.remove('activo'));
         btn.classList.add('activo');
         filtroActual = btn.dataset.filtro;
-        // renderizar se ejecuta automáticamente por el onSnapshot de Firestore
       });
     });
 
