@@ -74,15 +74,28 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; flex-wrap: wrap; }
     .nav-links a {
       text-decoration: none;
       color: var(--text-muted);
       font-weight: 500;
       font-size: 0.95rem;
       transition: var(--transition);
+      padding: 0.5rem 0;
+      position: relative;
     }
     .nav-links a:hover { color: var(--primary); }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--primary);
+      transition: var(--transition);
+    }
+    .nav-links a:hover::after { width: 100%; }
     .user-chip {
       display: flex;
       align-items: center;
@@ -160,18 +173,19 @@
       justify-content: center;
       gap: 3rem;
       margin-bottom: 3rem;
+      flex-wrap: wrap;
     }
     .stat-item { display: flex; flex-direction: column; align-items: center; }
     .stat-number { font-size: 1.75rem; font-weight: 700; color: var(--primary); }
     .stat-label { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; }
 
-    /* Sección */
-    section { max-width: 1100px; margin: 0 auto; padding: 0 2rem 4rem; }
+    /* Secciones comunes */
+    section { max-width: 1100px; margin: 0 auto; padding: 0 2rem 5rem; }
     .section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 2rem;
+      margin-bottom: 2.5rem;
       flex-wrap: wrap;
       gap: 1rem;
     }
@@ -183,6 +197,8 @@
       align-items: center;
       gap: 0.75rem;
     }
+
+    /* Grid ideas */
     .filtros { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .filtro {
       padding: 0.4rem 1rem;
@@ -197,7 +213,6 @@
     .filtro.activo { background: var(--primary); color: white; border-color: var(--primary); }
     .filtro:hover { border-color: var(--primary); color: var(--primary); }
 
-    /* Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -252,6 +267,182 @@
     .empty i { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.4; }
     .empty h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--text); }
 
+    /* ===== NUEVO: CURRÍCULUM ===== */
+    .cv-container {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+    }
+    .cv-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1.5rem;
+    }
+    .cv-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      color: white;
+      flex-shrink: 0;
+    }
+    .cv-info h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .cv-info .cv-title {
+      font-size: 1.1rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+    .cv-contact {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+    .cv-contact span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cv-contact i { color: var(--primary); width: 16px; }
+    .cv-resumen {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+      line-height: 1.7;
+      max-width: 600px;
+    }
+
+    .cv-section {
+      margin-bottom: 2rem;
+    }
+    .cv-section h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cv-section h3 i { color: var(--primary); }
+    .cv-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      .cv-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .cv-item {
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .cv-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .cv-item h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+    .cv-item .cv-subtitle {
+      font-size: 0.9rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+    .cv-item .cv-date {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .cv-item ul {
+      list-style: disc;
+      margin-left: 1.2rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .cv-item ul li { margin-bottom: 0.4rem; }
+
+    .cv-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .skill-chip {
+      padding: 0.4rem 1rem;
+      background: #f3f4f6;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      color: var(--text);
+      font-weight: 500;
+      border: 1px solid var(--border);
+    }
+
+    .cv-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+    .btn-cv {
+      padding: 0.8rem 1.5rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-cv.primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+    }
+    .btn-cv.primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+    .btn-cv.outline {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+    }
+    .btn-cv.outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      header { padding-top: 90px; }
+      .stats { gap: 1.5rem; }
+      .section-header { flex-direction: column; align-items: flex-start; }
+      .modal { padding: 1.5rem; }
+      .cv-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .cv-actions { flex-direction: column; }
+    }
+
     /* Modales base */
     .modal-overlay {
       display: none;
@@ -305,11 +496,9 @@
     .btn-guardar { flex: 1; padding: 0.8rem 1rem; background: var(--primary); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; transition: var(--transition); box-shadow: var(--shadow); }
     .btn-guardar:hover { background: var(--primary-dark); transform: translateY(-1px); }
 
-    /* Auth toggle */
     .auth-switch { text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted); }
     .auth-switch button { background: none; border: none; color: var(--primary); cursor: pointer; font-weight: 600; text-decoration: underline; }
 
-    /* Toast */
     .toast {
       position: fixed; bottom: 2rem; right: 2rem;
       background: var(--text); color: white; padding: 1rem 1.5rem; border-radius: 10px;
@@ -318,17 +507,7 @@
     }
     .toast.mostrar { transform: translateY(0); opacity: 1; }
 
-    /* Footer */
     footer { text-align: center; padding: 3rem 1rem; color: var(--text-muted); font-size: 0.9rem; border-top: 1px solid var(--border); }
-
-    /* Responsive */
-    @media (max-width: 640px) {
-      .nav-links { display: none; }
-      header { padding-top: 90px; }
-      .stats { gap: 1.5rem; }
-      .section-header { flex-direction: column; align-items: flex-start; }
-      .modal { padding: 1.5rem; }
-    }
   </style>
 </head>
 <body>
@@ -340,6 +519,7 @@
       <div class="nav-links">
         <a href="#inicio">Inicio</a>
         <a href="#ideas">Mis Ideas</a>
+        <a href="#curriculum">Currículum</a>
       </div>
 
       <div class="nav-actions">
@@ -364,6 +544,7 @@
     </div>
   </header>
 
+  <!-- Ideas -->
   <section id="ideas">
     <div class="section-header">
       <h2><i class="fas fa-layer-group"></i> Mis Ideas</h2>
@@ -375,11 +556,117 @@
         <button class="filtro" data-filtro="negocio">Negocio</button>
       </div>
     </div>
-
-    <div class="grid" id="grid-ideas">
-      <!-- Las ideas se cargan desde Firebase aquí -->
-    </div>
+    <div class="grid" id="grid-ideas"></div>
   </section>
+
+  <!-- ===== NUEVO: SECCIÓN CURRÍCULUM ===== -->
+  <section id="curriculum">
+    <div class="section-header">
+      <h2><i class="fas fa-file-alt"></i> Currículum</h2>
+    </div>
+
+    <div class="cv-container">
+      <div class="cv-header">
+        <div class="cv-avatar">👤</div>
+        <div class="cv-info">
+          <h1>Salaheddin Baidi Kadri</h1>
+          <span class="cv-title">Diseñador Creativo | Estratega de Contenido</span>
+          <div class="cv-contact">
+            <span><i class="fas fa-map-marker-alt"></i>Logroño/La Rioja</span>
+            <span><i class="fas fa-envelope"></i>Salaheddinbaidikadri@gmail.com</span>
+            <span><i class="fas fa-phone"></i>6243798113</span>
+            <span><i class="fas fa-link"></i>Salaheddin baidi/span>
+          </div>
+          <div class="cv-resumen">
+  Soy un perfil creativo y emprendedor, apasionado por el marketing digital, la comunicación y el desarrollo de ideas innovadoras. Cuento con experiencia en creación de contenido audiovisual, fotografía, vídeo y gestión de redes sociales. Me interesa especialmente el branding, el marketing experiencial y el desarrollo de estrategias creativas que permitan a las marcas conectar con su público, diferenciarse y generar valor.
+</div>
+
+<div class="cv-grid">
+  <!-- Experiencia -->
+  <div class="cv-section">
+    <h3><i class="fas fa-briefcase"></i> Experiencia</h3>
+
+    <div class="cv-item">
+      <h4>Creador de contenido y gestor de redes sociales</h4>
+      <span class="cv-subtitle">Informática Lodosa | Lodosa, Navarra</span>
+      <span class="cv-date">EDITAR: Fechas pendientes</span>
+      <ul>
+        <li>Creación y edición de contenido audiovisual para redes sociales.</li>
+        <li>Grabación de vídeos y fotografía de productos y servicios.</li>
+        <li>Gestión y actualización de perfiles en redes sociales.</li>
+        <li>Desarrollo de contenido creativo adaptado a la identidad del negocio.</li>
+      </ul>
+    </div>
+
+    <div class="cv-item">
+      <h4>Operario de producción</h4>
+      <span class="cv-subtitle">Virto S.A. | Funes, Navarra</span>
+      <span class="cv-date">EDITAR: Fechas pendientes</span>
+      <ul>
+        <li>Trabajo en equipo en un entorno industrial.</li>
+        <li>Adaptación a procesos productivos y organización del trabajo.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Educación -->
+  <div class="cv-section">
+    <h3><i class="fas fa-graduation-cap"></i> Educación</h3>
+
+    <div class="cv-item">
+      <h4>Grado Superior en Marketing y Publicidad</h4>
+      <span class="cv-subtitle">EDITAR: Centro educativo — Logroño</span>
+      <span class="cv-date">En curso</span>
+    </div>
+
+    <div class="cv-item">
+      <h4>Grado Medio en Sistemas Microinformáticos y Redes</h4>
+      <span class="cv-subtitle">EDITAR: Centro educativo</span>
+      <span class="cv-date">EDITAR: Año de finalización</span>
+    </div>
+  </div>
+</div>
+
+<!-- Habilidades -->
+<div class="cv-section">
+  <h3><i class="fas fa-tools"></i> Competencias y herramientas</h3>
+  <div class="cv-skills">
+    <span class="skill-chip">Marketing digital</span>
+    <span class="skill-chip">Creación de contenido</span>
+    <span class="skill-chip">Gestión de redes sociales</span>
+    <span class="skill-chip">Fotografía y vídeo</span>
+    <span class="skill-chip">Branding</span>
+    <span class="skill-chip">Marketing experiencial</span>
+    <span class="skill-chip">Canva</span>
+    <span class="skill-chip">CapCut</span>
+    <span class="skill-chip">Inteligencia artificial generativa</span>
+    <span class="skill-chip">NVIDIA Nemotron 3.5</span>
+    <span class="skill-chip">Microsoft Excel</span>
+    <span class="skill-chip">Microsoft Word</span>
+    <span class="skill-chip">GitHub</span>
+  </div>
+</div>
+
+<!-- Idiomas -->
+<div class="cv-section">
+  <h3><i class="fas fa-language"></i> Idiomas</h3>
+  <div class="cv-item">
+    <ul>
+      <li><strong>Español:</strong> Nativo</li>
+      <li><strong>Árabe:</strong> Nativo</li>
+      <li><strong>Inglés:</strong> Nivel pendiente de confirmar</li>
+    </ul>
+  </div>
+</div>
+
+<div class="cv-actions">
+  <a href="#" class="btn-cv primary">
+    <i class="fas fa-download"></i> Descargar CV (PDF)
+  </a>
+  <a href="mailto:EDITAR:tuemail@correo.com" class="btn-cv outline">
+    <i class="fas fa-envelope"></i> Contactar
+  </a>
+</div>
 
   <footer>
     <p>&copy; 2026 Mi Portafolio de Ideas. Público para ver, privado para editar.</p>
@@ -436,7 +723,6 @@
         <button class="btn-close" onclick="cerrarModalAuth()">&times;</button>
       </div>
 
-      <!-- Login -->
       <form id="form-login" onsubmit="handleLogin(event)">
         <div class="form-group">
           <label>Correo electrónico</label>
@@ -455,7 +741,6 @@
         </p>
       </form>
 
-      <!-- Registro (oculto por defecto) -->
       <form id="form-register" onsubmit="handleRegister(event)" style="display:none;">
         <div class="form-group">
           <label>Correo electrónico</label>
@@ -494,7 +779,6 @@
       measurementId: "G-N09JQ4Y7MW"
     };
 
-    // Inicializar Firebase
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
@@ -530,7 +814,6 @@
       }
     }
 
-    // Escuchar cambios de sesión
     auth.onAuthStateChanged(user => {
       currentUser = user;
       actualizarUIAuth();
@@ -749,7 +1032,6 @@
       setTimeout(() => toast.classList.remove('mostrar'), 3000);
     }
 
-    // Cerrar modales con clic fuera
     document.getElementById('modal-idea').addEventListener('click', e => { if (e.target === e.currentTarget) cerrarModalIdea(); });
     document.getElementById('modal-auth').addEventListener('click', e => { if (e.target === e.currentTarget) cerrarModalAuth(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarModalIdea(); cerrarModalAuth(); } });
