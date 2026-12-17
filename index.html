@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <!-- Firebase SDK (v8, funciona directamente sin herramientas de compilación) -->
+  <!-- Firebase SDK (v8) -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -484,10 +484,8 @@
 
   <script>
     // ================= CONFIGURACIÓN DE FIREBASE =================
-    import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
     const firebaseConfig = {
-      apiKey: "AIzaSyCUcIAYA15yw0eRMGcAsKKnB68YwUwRW4",
+      apiKey: "AIzaSyCUcIAYA15yw0eRMGcAsKKnB68YwUWbRW4",
       authDomain: "portafolio-idea-salah.firebaseapp.com",
       projectId: "portafolio-idea-salah",
       storageBucket: "portafolio-idea-salah.firebasestorage.app",
@@ -497,8 +495,6 @@ import { getAnalytics } from "firebase/analytics";
     };
 
     // Inicializar Firebase
-    const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
