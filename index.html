@@ -484,6 +484,8 @@
 
   <script>
     // ================= CONFIGURACIÓN DE FIREBASE =================
+    import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
     const firebaseConfig = {
       apiKey: "AIzaSyCUcIAYA15yw0eRMGcAsKKnB68YwUwRW4",
       authDomain: "portafolio-idea-salah.firebaseapp.com",
@@ -495,6 +497,8 @@
     };
 
     // Inicializar Firebase
+    const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
